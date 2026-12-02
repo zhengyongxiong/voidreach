@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoidReach 废墟搜救机器人</title>
+<meta name="description" content="VoidReach：一根从尖端长进废墟的充气软管，把眼睛、耳朵和声音送到被困者身边。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="hp" aria-hidden="true"><div class="ph"></div><div class="lt"></div></div>
+<div id="hp2" aria-hidden="true"><div class="ph"></div></div>
+<div id="grain" aria-hidden="true"></div>
+
+<header id="hud">
+  <a data-i="hud.1" class="brand" href="#top" aria-label="VoidReach 回到顶部">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26c6 0 7-6 12-6s5-8 12-8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="28" cy="12" r="3.4" fill="#ff6b1f"/></svg>
+    <span data-i="hud.2">VoidReach</span>
+  </a>
+  <nav data-i="hud.3" class="nav" aria-label="页面导航">
+    <a data-i="hud.4" href="#pain">痛点</a><a data-i="hud.19" href="#voices">一线交流</a><a data-i="hud.5" href="#product">方案</a><a data-i="hud.9" href="#evidence">进展与验证</a><a data-i="hud.11" href="#team">团队与使命</a><a data-i="hud.13" class="go" href="#join">联系我们</a>
+  </nav>
+  <div class="read" aria-live="off">
+    <div><small data-i="hud.14">长度</small><b id="rL">0.00</b><i>m</i></div>
+    <div><small data-i="hud.15">压力</small><b id="rP">0.0</b><i>kPa</i></div>
+    <div class="rm"><small data-i="hud.16">模式</small><b data-i="hud.17" id="rM">待机</b></div>
+    <button data-i="hud.18" id="thBtn" type="button" aria-pressed="false" title="切换热像（T）">热像</button>
+  </div>
+  <button id="lgBtn" type="button" lang="en" aria-label="Switch to English">EN</button>
+</header>
+
+<div id="thermalHud" aria-hidden="true">
+  <div class="th-bar"><span>10 °C</span><i></i><span>37 °C</span></div>
+  <div class="th-cross"><b id="thT">-- °C</b><span data-i="th.1" id="thMsg">视野内无 ≥30 °C 目标</span></div>
+  <div data-i="th.2" class="th-tag">热像 · 160×120 像素 · 示意渲染</div>
+</div>
+
+<main>
+<div id="dark">
+
+<!-- 0 首屏 -->
+<section id="top" class="hero dk">
+  <div class="hero-in">
+    <p data-i="top.1" class="kick">VoidReach · 藤蔓式废墟搜救机器人</p>
+    <h1 data-i="top.2">一根会长进废墟的<br>眼睛和耳朵</h1>
+    <p data-i="top.3" class="lede">从尖端"长"进废墟，把眼睛、耳朵和声音送到被困者身边。</p>
+    <ul class="kpi">
+      <li data-i="top.4"><b>Ø8<small>cm</small></b><span>本体直径；尖端外帽 Ø92 mm，入口需 ≥10 cm<sup>*</sup></span></li>
+      <li data-i="top.5"><b>10<small>m</small></b><span>设计长度，远端可主动转向<sup>*</sup></span></li>
+      <li data-i="top.6"><b>≤20<small>N</small></b><span>靠近伤员时的尖端推力上限<sup>*</sup></span></li>
+      <li data-i="top.7"><b>≥12<small>h</small></b><span>找到人后留置观察与通话，热插拔换电<sup>*</sup></span></li>
+    </ul>
+    <p data-i="top.8" class="stage"><i></i>当前阶段：已做出 4 m 原型，能绕过障碍生长并回传实时视频（技术成熟度约 TRL 4，团队自评）；10 m 整机的工程方案 v2.1 已完成，下一步是逐项实测关键指标，10 m 的性能指标尚未实测。</p>
+    <p class="trust"><a href="#voices" data-i="top.13"><b>一线交流</b>已与蓝天救援队、上海市闵行区消防救援支队交流需求，双方表示愿意在评估中使用；合作意向书尚未签署。</a></p>
+    <div class="cta">
+      <a data-i="top.9" class="btn pri" href="#pain">看它怎么长进去</a>
+      <a data-i="top.10" class="btn" href="#join">合作与试用</a>
+    </div>
+    <p data-i="top.11" class="hint"><span class="hint-d">它正在自己往废墟里长；向下滚动继续推进，按 T 切换热像</span><span class="hint-m">它正在自己往废墟里长；向下滑动继续推进，点"热像"切换</span></p>
+  </div>
+  <p data-i="top.12" class="note">背景是实时渲染的示意场景，非实拍，场景尺度按工程方案设定；真实救援现场照片见下一节。VoidReach 第一版只传递画面和声音，不监测生命体征；供水管线计划在第二版、经医疗审定后加入。<sup>*</sup> 设计目标，将通过实测验证。</p>
+</section>
+
+<!-- 1 痛点 -->
+<section id="pain" class="dk">
+  <div class="pn wide">
+    <h2 data-i="pain.1">人就在几米外，<br>中间隔着楼板。</h2>
+    <p data-i="pain.2" class="big">钢筋混凝土建筑在地震中常发生"千层饼式"坍塌：楼板层层叠压，通向可生存空间的缝隙往往很窄。幸存者可能就在离入口几米、需要拐弯才能到达的空腔里。</p>
+    <div class="stats three">
+      <div><b>53,537</b><span data-i="pain.5">2023 年土耳其地震，仅土耳其境内的遇难人数，两次主震分别为 Mw 7.8 和 Mw 7.5。这是问题的规模，不是我们的成果。</span><cite data-i="pain.6">土耳其内政部，2024-02-02；震级据 USGS</cite></div>
+      <div><b>72<small>h</small></b><span data-i="pain.7">土耳其救援中，国际队救出的生还者大多集中在震后 72 小时内，此后生还机会迅速减少。1980 年意大利南部地震也是如此：<b class="n">80%</b> 的被困者在 2 天内被救出</span><cite data-i="pain.8">INSARAG 行动后评估，2024，第 27 页；de Bruycker 等，1983</cite></div>
+      <div><b>14<small data-i="pain.9">天</small></b><span data-i="pain.13">对 34 次地震的文献分析：其中 18 次在第 2 天之后仍有人获救，最长的可靠存活记录为 14 天。"黄金时间"过去之后，搜索不能停。</span><cite data-i="pain.14">Macintyre 等，2006</cite></div>
+    </div>
+    <p data-i="pain.12" class="sub">时间取决于先找到人，并弄清他的状态。INSARAG 在土耳其行动后评估中把"空腔内的分诊与生还可能性"列为待改进议题：确定工作场地的优先顺序时，需要把被困者的生还可能性考虑进去（第 44–45 页）。能看见、能对话，正是回答这个问题所需的信息。</p>
+  </div>
+
+  <div class="pn wide" id="real">
+    <h3 data-i="ph.1">真实现场（实拍）</h3>
+    <p data-i="ph.2" class="sub">下面是近年大地震和救援现场的公开照片，来自 Wikimedia Commons，署名和授权标在每张图下。它们说明一件事：废墟里留给救援的空间，常常只是碎石和楼板之间的一道缝。</p>
+    <div class="gal">
+      <figure class="shot">
+        <img src="img/real/ht-montana.jpg" width="1200" height="960" loading="lazy" decoding="async" data-i="ph.10@alt" alt="海地太子港 Hotel Montana 坍塌部分：搜救队员在碎石与楼板之间的缝隙里探身搜寻">
+        <figcaption data-i="ph.11">海地太子港 Hotel Montana 坍塌部分：搜救队员在碎石与楼板之间的缝隙里探身搜寻。<br><small>2010 海地地震，2010-01-14 · 摄影/来源：美国海军 · 公有领域 · <a href="https://commons.wikimedia.org/wiki/File:US_Navy_100114-N-6266K-020_Members_of_Fairfax_County_Urban_Search_and_Rescue_conduct_a_rescue_operation_in_a_collapsed_section_of_the_Hotel_Montana_in_Port-au-Prince,_Haiti_during_a_search_for_survivors_of_a_7.0_magnitude_earth.jpg" target="_blank" rel="noopener">原图</a></small></figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="img/real/tr-hatay-ua.jpg" width="1200" height="675" loading="lazy" decoding="async" data-i="ph.12@alt" alt="土耳其哈塔伊省：救援队员在倾斜楼板下的砖石碎块中作业">
+        <figcaption data-i="ph.13">土耳其哈塔伊省：救援队员在倾斜楼板下的砖石碎块中作业。<br><small>2023 土耳其—叙利亚地震，2023-02-10 · 摄影/来源：乌克兰国家紧急服务局 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Emergency_Service_of_Ukraine_conducts_search_and_rescue_work_in_Hatay_Province_(2023-02-10)_05.jpg" target="_blank" rel="noopener">原图</a></small></figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="img/real/tr-gaziantep.jpg" width="1200" height="802" loading="lazy" decoding="async" data-i="ph.18@alt" alt="土耳其加济安泰普：搜救人员在坍塌建筑的废墟顶部搜寻幸存者">
+        <figcaption data-i="ph.19">土耳其加济安泰普：搜救人员在坍塌建筑的废墟顶部搜寻幸存者。<br><small>2023 土耳其—叙利亚地震，2023-02-10 · 摄影/来源：欧盟委员会 / Barbaros Kayan · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <a href="https://commons.wikimedia.org/wiki/File:P060238-397388.jpg" target="_blank" rel="noopener">原图</a></small></figcaption>
+      </figure>
+    </div>
+    <p data-i="ph.3" class="note">实拍照片，仅缩小并压缩，未作其他修改。点“原图”可看原文件页面。照片只用来说明现场环境，不代表 VoidReach 参与过其中任何一次救援。</p>
+  </div>
+
+  <div class="pn wide tc">
+    <div class="tc-head">
+      <div>
+        <h3 data-i="pain.15">同一处空腔，五种手段</h3>
+        <p data-i="pain.16" class="sub">下面五张图画的是同一处坍塌空腔、同一位被困者，每张图示意一种手段能做到哪一步。这是示意，不是对比实验：障碍的位置是我们设定的，VoidReach 一栏是设计目标，还没有实测。图例：◐ 只知道大概，✕ 没到达，◌ 设计目标。</p>
+      </div>
+      <button data-i="pain.29" type="button" id="tcReplay" class="btn">▶ 重播</button>
+    </div>
+    <div class="tcl" id="tcLeg"></div>
+    <div class="tcs" id="tcSm"></div>
+    <div class="tcm" id="tcMat"></div>
+    <p data-i="pain.24" class="note">土耳其救援中实际使用的搜索手段包括搜救犬、热像仪、侦听设备、有线搜索摄像头和无人机，部分队伍还使用了雷达探测器（INSARAG 行动后评估，第 26、50 页）。图中只画了五种，雷达探测、开孔观察等手段没有画出，不代表它们没用。VoidReach 与它们是互补关系，不替代任何一种。</p>
+  </div>
+
+  <div class="pn verdict">
+    <p data-i="pain.25">犬和侦听仪能提示"<b>可能有人</b>"；摄像头能看清<b>直线可达</b>的地方。拐过弯之后，还需要一双能跟着空腔走的眼睛。</p>
+    <p data-i="pain.26" class="o">VoidReach 想补的就是这一段。它能否比现有手段更快确认人在哪、状态如何，由对照盲测回答。</p>
+  </div>
+
+  <div class="pn wide gapx" id="gapx">
+    <h3 data-i="gap.1">从“可能有人”到把人救出，还缺四样东西</h3>
+    <p data-i="gap.2" class="sub">建筑倒塌造成了地震死亡人数的 75% 以上（Coburn 等，1992）。但很多人在倒塌中活了下来：土耳其震后前 8 天有 8,000 多人被从废墟中救出（AFAD），震后 13 天仍有生还者被发现；2026 年 6 月委内瑞拉地震又造成 5,000 多人遇难。下面四样，是救援队缺的。</p>
+    <div class="gp">
+      <article><span class="no">1</span><h4 data-i="gap.3">知道有人，不知道在哪</h4><p data-i="gap.4">犬和侦听仪只能提示，看不到位置和伤情；声学搜索还要求全场静默，并且被困者能呼救或敲击。</p></article>
+      <article><span class="no">2</span><h4 data-i="gap.5">最后 10 米够不到</h4><p data-i="gap.6">搜索摄像头装在探杆上，杆长约 2–4 m，以直线伸入为主；千层饼空腔又深又弯。</p></article>
+      <article><span class="no">3</span><h4 data-i="gap.7">机器人还没到现场可用</h4><p data-i="gap.8">卡内基梅隆大学的蛇形机器人在 2017 年墨西哥城地震和 2026 年委内瑞拉地震中都进入过摄像头够不到的空腔，但它们靠与碎石的摩擦前进，现场出现过设备故障，均未报告发现幸存者。</p></article>
+      <article><span class="no">4</span><h4 data-i="gap.9">找到之后，被困者还要等很久</h4><p data-i="gap.10">海地 2010 年地震中，营救一名深埋被困者，USAR 队平均需要 8–9 小时，最长 32 小时。这期间，救援人员无法持续看到、对话或给被困者供水，破拆队也没有实体的引导。</p></article>
+    </div>
+    <p data-i="gap.11" class="o">VoidReach 针对这四处设计：一人可背；从尖端生长，已长出的部分基本不与碎石滑动；找到并确认位置和状态后留在原地，以视频和通话通道持续在线（第二版计划加入供水）。</p>
+  </div>
+</section>
+
+<!-- 1.5 一线交流 -->
+<section id="voices" class="dk">
+  <div class="pn wide">
+    <h2 data-i="voices.1">最后 10 米，我们先听一线怎么说。</h2>
+    <p data-i="voices.2" class="big">我们已与蓝天救援队、上海市闵行区消防救援支队交流一线需求，双方表示愿意在评估中使用。合作意向书尚未签署，签署后我们会在这里更新。</p>
+    <div class="vc">
+      <div class="vd"><h3 data-i="voices.3">已经发生</h3>
+        <ul data-i="voices.4"><li>与蓝天救援队、上海市闵行区消防救援支队交流一线需求</li><li>双方表示愿意在评估中使用（口头表态，尚无书面文件）</li></ul></div>
+      <div class="vp"><h3 data-i="voices.5">计划中</h3>
+        <ul data-i="voices.6"><li>签署合作意向书</li><li>邀请救援队参与对照盲测的出题与评分</li><li>2027 年向有意向的队伍提供首批系统，用于现场评估</li></ul></div>
+    </div>
+    <p data-i="voices.7" class="vq"><b>一线的原话</b>经本人书面同意后发布在这里，并注明时间与单位层级。目前尚未取得授权，所以先空着。未经书面同意，我们不使用对方的标识或原话。</p>
+  </div>
+</section>
+
+<!-- 2 方案 -->
+<section id="product" class="dk">
+  <div class="pn wide">
+    <h2 data-i="product.1">进得去，看得见，留得下。</h2>
+    <div class="three">
+      <article>
+        <h3 data-i="product.2">进得去</h3>
+        <p data-i="product.3">只在尖端生长。直行时，已长出的部分基本不与碎石相对滑动，可以绕过障碍深入空腔。本体设计直径 <b class="n">8 cm</b>、可被压扁；入口由 Ø92 mm 的尖端外帽决定，需 <b class="n">≥10 cm</b><sup>*</sup>。</p>
+      </article>
+      <article>
+        <h3 data-i="product.4">看得见，说得上</h3>
+        <p data-i="product.5">尖端设计装有 <b class="n">720p</b> 内窥相机、<b class="n">160×120</b> 热像仪和双向语音。操作员经 <b class="n">30 m</b><sup>*</sup> 网线在远离洞口处遥控，看画面、和被困者说话。</p>
+      </article>
+      <article>
+        <h3 data-i="product.6">留得下</h3>
+        <p data-i="product.7">找到人后，本体留在原地，视频、热像和对讲设计为持续在线 <b class="n">≥12 h</b><sup>*</sup>，为营救组提供被困者的方位参照。它不监测生命体征。</p>
+      </article>
+    </div>
+    <figure class="shot">
+      <img src="img/still-void.jpg" width="1600" height="900" loading="lazy" decoding="async" data-i="fg.6" alt="空腔内视角：碎石和楼板之间的窄缝，尖端灯光照亮前方的碎块">
+      <figcaption data-i="fg.7">实时渲染示意，非实拍。尖端 LED 是唯一光源，窄缝里的视野只有一两米。</figcaption>
+    </figure>
+  </div>
+
+  <div class="pn wide tech">
+    <details>
+      <summary data-i="tech.1">工程细节：尖端外帽结构、电量与延迟、主要参数（点开查看）</summary>
+  <div class="xt">
+    <div class="xt-head">
+      <div>
+        <h3 data-i="product.21">尖端外帽：眼睛、耳朵和嘴巴都在这里</h3>
+        <p data-i="product.22" class="sub">外径 <b class="n">≤92 mm</b>、长 <b class="n">≤70 mm</b>、重 <b class="n">≤130 g</b>、平均功耗 <b class="n">≤2.5 W</b><sup>*</sup>。拖动滑块拆开它，或点选零件。</p>
+      </div>
+      <label class="rng"><span data-i="product.23">拆开</span><input data-i="product.24" id="xs" type="range" min="0" max="100" value="70" aria-label="拆开程度"></label>
+    </div>
+    <div class="fig xt-fig"><svg data-i="product.25" id="xtSvg" role="img" aria-label="尖端外帽爆炸图"></svg></div>
+    <ol class="parts" id="xtList"></ol>
+    <p data-i="product.26" class="note">设计渲染，非实拍；比例示意。</p>
+  </div>
+
+  <div class="chartp">
+    <h3 data-i="fg.20">电量与延迟：撑多久，慢多少</h3>
+    <div class="two2">
+      <div>
+        <h4 data-i="fg.21">一块电池（18 V 5 Ah，90 Wh）能撑多久</h4>
+        <div class="chart" id="chPower"></div>
+      </div>
+      <div>
+        <h4 data-i="fg.22">视频与语音延迟目标</h4>
+        <div class="chart" id="chLat"></div>
+      </div>
+    </div>
+    <p data-i="fg.23" class="note"><sup>*</sup> 均为设计目标，将通过后续实测校准。≥12 h 留置靠热插拔换电实现；"至少 3 块"是按监护约 5 h/块的推算，不是实测。</p>
+  </div>
+
+  <div>
+    <h3 data-i="product.27">主要参数</h3>
+    <div class="specs" id="specs"></div>
+    <p data-i="product.28" class="note"><sup>*</sup> 设计目标。其余为选型或设计值。所有数值将通过实测校准。</p>
+  </div>
+    </details>
+  </div>
+</section>
+
+<!-- 3 应用 -->
+<section id="use" class="dk">
+  <div class="pn wide">
+    <h2 data-i="use.1">一次搜救，六步。</h2>
+    <p data-i="use.2" class="sub">它主要用于无应答、或无法确认位置和状态的被困者。定位：INSARAG ASR4（全面搜索与营救）工作场地上的技术搜索，作为搜索摄像头的延伸。ASR3（快速搜索与营救）中是否使用，由搜索组长根据盲测得出的单空腔用时决定。</p>
+    <div class="useno">
+      <div><h4 data-i="use.3">用：以下条件同时满足</h4><ul>
+        <li data-i="use.4">犬或侦听仪已提示"可能有人"</li>
+        <li data-i="use.5">搜索摄像头够不到，或需要拐弯</li>
+        <li data-i="use.6">有 ≥10 cm 的自然开口（25–50 mm 观察孔不适用）</li>
+        <li data-i="use.7">结构专家确认空腔稳定</li>
+      </ul></div>
+      <div class="no"><h4 data-i="use.8">不用：任一条件成立</h4><ul>
+        <li data-i="use.9">已与被困者建立语音联系并确认状态，或 3 m 内直线可达</li>
+        <li data-i="use.10">可燃气体 ≥10% LEL（本机不是防爆设备）</li>
+        <li data-i="use.11">空腔不稳定，或有处于受力平衡的支撑物</li>
+        <li data-i="use.12">被困者处于压埋状态</li>
+      </ul></div>
+    </div>
+    <div class="steps-wrap">
+      <div data-i="use.13" class="steps" id="steps" tabindex="0" aria-label="六个作业步骤，可左右滚动">
+        <article><span data-i="use.14" class="sn">第 1 步</span><h3 data-i="use.15">提示</h3><p data-i="use.16">犬或侦听仪提示"可能有人"，搜索摄像头够不到或需要拐弯。结构专家确认空腔稳定，气体检测合格。</p><p data-i="use.17" class="d">使用前提</p></article>
+        <article><span data-i="use.18" class="sn">第 2 步</span><h3 data-i="use.19">部署</h3><p data-i="use.20">一人背进现场。洞口只留一名搜索人员；操作手和搜索人员经 <b class="n">30 m</b><sup>*</sup> 网线在远离洞口处操作，安全员全程在场。</p><p data-i="use.21" class="d">开箱到入洞 ≤10 min<sup>*</sup></p></article>
+        <article><span data-i="use.22" class="sn">第 3 步</span><h3 data-i="use.23">生长</h3><p data-i="use.24">先转向，再生长。每长 <b class="n">0.5–1 m</b> 停泵停卷，静听 <b class="n">30–120 s</b>，可与侦听仪交替。遇阻自动停卷，再小步升压试探；<b class="n">10 s</b> 无进展则尝试回收 5 cm、换方向（回收可能屈曲，待验证）。</p><p data-i="use.25" class="d">巡航 2–3 cm/s<sup>*</sup></p></article>
+        <article><span data-i="use.26" class="sn">第 4 步</span><h3 data-i="use.27">发现</h3><p data-i="use.28">可见光与热像叠加，界面显示重力水平线和已长出的路径。由人看屏、人耳听来判断；热像只作提示，因为遗体在数小时内仍有体温。</p><p data-i="use.29" class="d">视频延迟 ≤250 ms<sup>*</sup></p></article>
+        <article><span data-i="use.30" class="sn">第 5 步</span><h3 data-i="use.31">对话</h3><p data-i="use.32">按住说话，安抚被困者、询问伤情。对被困者的话术由医疗顾问审定。</p><button data-i="use.33" type="button" class="btn sm" id="sayBtn">试听一句尖端提示</button><p data-i="use.34" class="d">语音延迟 ≤300 ms<sup>*</sup></p></article>
+        <article><span data-i="use.35" class="sn">第 6 步</span><h3 data-i="use.36">留置与撤出</h3><p data-i="use.37">本体留下，视频、热像、对讲持续在线 <b class="n">≥12 h</b><sup>*</sup>。一键导出被困者位置单（定位精度待测）供指挥核对。空腔无人时降压慢拉回收；紧急时剪断本体弃置，沿线缆收回尖端。</p><p data-i="use.38" class="d">监护约 15 W，热插拔换电</p></article>
+      </div>
+      <div class="steps-nav"><button data-i="use.39" type="button" class="btn sm" id="stPrev" aria-label="上一步">←</button><button data-i="use.40" type="button" class="btn sm" id="stNext" aria-label="下一步">→</button></div>
+    </div>
+  </div>
+
+  <div class="pn wide">
+    <h3 data-i="fg.8">第 4 步，屏幕上是这样的</h3>
+    <div class="shots2">
+      <figure class="shot">
+        <img src="img/still-hand.jpg" width="1600" height="900" loading="lazy" decoding="async" data-i="fg.9" alt="可见光画面：被灰尘覆盖的手露出碎石">
+        <figcaption data-i="fg.10">可见光。实时渲染示意，非实拍。</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="img/still-thermal.jpg" width="1600" height="900" loading="lazy" decoding="async" data-i="fg.11" alt="热像画面：被困者的手呈高温色">
+        <figcaption data-i="fg.12">热像（160×120 示意）。实时渲染示意，非实拍；热像只作提示，不用于判断生死。</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="pn wide">
+    <h3 data-i="use.41">我们预想的问题</h3>
+    <div class="faq">
+      <details><summary data-i="use.42">被钢筋或碎玻璃刺穿怎么办？</summary><p data-i="use.43">流量计持续比较"实际流量"与"生长所需流量"，差值超过阈值即报疑似刺穿。本体按耗材设计，现场备 TPU 补片。刺穿后能否继续工作，将在含钢筋和碎玻璃的测试道上验证。</p></details>
+      <details><summary data-i="use.46">能跨过空洞或落差吗？</summary><p data-i="use.47">估算：10 kPa 时，带 130 g 尖端悬空约 <b class="n">0.67 m</b> 开始起皱，约 <b class="n">1.2 m</b> 塌陷。跨越能力是 8 cm 本体的主要代价，需要实测验证。</p></details>
+      <details><summary data-i="use.50">没找到人，怎么撤？</summary><p data-i="use.51">降压到 5–8 kPa，恒张力慢慢拉回，过程中观察是否扰动碎石。紧急时剪断本体弃置，沿线缆收回尖端。</p></details>
+      <details><summary data-i="use.52">培训要多久？</summary><p data-i="use.53">计划提供 2 小时操作课程和部署检查表。对照盲测中会有只培训过 2 小时的消防员操作，用来检验这一点。</p></details>
+      <details><summary data-i="use.56">会不会妨碍支护和破拆？尖端碰过伤员，如何洗消？</summary><p data-i="use.57">这两点方案中尚未覆盖。我们会与合作救援队演练后补充，在此之前不作承诺。</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- 4 原理 -->
+<section id="science" class="dk">
+  <div class="pn wide">
+    <h2 data-i="science.1">它不是"钻"进去的，<br>是"长"进去的。</h2>
+    <p data-i="science.2" class="big">把一只袜子的脚尖往里塞，再从里面吹气，它会从脚尖一点点翻出来。VoidReach 就是这样：材料从内部翻到尖端，已经长出的部分基本不动。</p>
+  </div>
+
+  <div class="pn wide pg">
+    <div class="pg-head">
+      <div>
+        <h3 data-i="science.3">按住，让它生长</h3>
+        <p data-i="science.4" class="sub">纵剖面。橙色外壁上的白点是贴着碎石的标记，注意它们动不动。前方有一块凸起的碎石。</p>
+      </div>
+      <div data-i="science.5" class="seg" role="group" aria-label="驱动方式" id="pgMode">
+        <button data-i="science.6" type="button" data-m="vine" aria-pressed="true">尖端生长</button>
+        <button data-i="science.7" type="button" data-m="push">从后面推（对照）</button>
+      </div>
+    </div>
+    <div class="fig pg-fig"><svg data-i="science.8" id="pgSvg" role="img" aria-label="尖端外翻生长纵剖面动画"></svg>
+      <div class="pg-alert" id="pgAlert" hidden>
+        <p data-i="science.9"><b>压力已到 15 kPa</b>：继续加压需搜索组长在界面确认并留记录，事先征得结构专家同意；安全官可随时叫停。</p>
+        <div><button data-i="science.10" type="button" id="pgRetry" class="btn pri sm">回收 5 cm，换方向</button><button data-i="science.11" type="button" id="pgOk" class="btn sm">搜索组长确认，继续加压</button></div>
+      </div>
+    </div>
+    <div class="pg-ctl">
+      <button data-i="science.12" type="button" id="pgHold" class="hold">按住生长<small>空格键也可以</small></button>
+      <div class="gauge" aria-hidden="true">
+        <div class="g-track"><i class="z0"></i><i class="z1"></i><i class="z2"></i><i class="z3"></i><b id="pgNeedle"></b></div>
+        <div class="g-lab"><span>0</span><span data-i="science.13">5 屈服</span><span>10</span><span data-i="science.14">15 需确认</span><span data-i="science.15">30 kPa 泄压</span></div>
+      </div>
+      <div class="pg-read">
+        <div><small data-i="science.16">压力</small><b id="pgP">0.0</b><i>kPa</i></div>
+        <div><small data-i="science.17">长度</small><b id="pgL">0</b><i>cm</i></div>
+        <div><small data-i="science.18">理论驱动力 P·A</small><b id="pgF">0</b><i>N</i></div>
+        <div><small data-i="science.19">外壁标记位移</small><b id="pgD">0</b><i>cm</i></div>
+      </div>
+      <button data-i="science.20" type="button" id="pgReset" class="btn sm">重新开始</button>
+    </div>
+    <p data-i="science.21" class="note" id="pgMsg">示意动画，画面加速 4 倍，忽略转向时的摩擦。示意屈服压力取 5 kPa，设定压力 = 屈服压力 + 1 kPa；遇阻后停卷，每秒升压 1 kPa 试探，10 s 无进展则尝试回收 5 cm、换方向。</p>
+  </div>
+
+  <div class="pn wide">
+    <div class="why">
+      <article><h3 data-i="science.22">外壁基本不滑动</h3><p data-i="science.23">尾料在本体内部以<b>生长速度的 2 倍</b>前移。直行时外壁贴着碎石静止；转向时的本体、尖端外帽和体外线缆仍会摩擦。阻力主要来自尾料和线缆，随长度线性增加、随累计转角近似指数增加，将通过台架实验实测。</p></article>
+      <article><h3 data-i="science.24">不硬顶</h3><p data-i="science.25">工作气压只有 <b class="n">5–10 kPa</b><sup>*</sup>，约为轿车胎压的 <b class="n">1/20–1/50</b>（轿车一般在 200–250 kPa 量级，以车门标签为准）。本体可以被压扁，贴合不规则的缝隙。</p></article>
+      <article><h3 data-i="science.26">会转弯</h3><p data-i="science.27">设计为沿全长按 <b class="n">120°</b> 间隔布置 <b class="n">3</b> 路气囊人工肌肉（Greer 等，2017），一侧充气缩短，尖端就转向。先转向，再生长。只有远端自由段可以主动控制，转向半径待测（估计 <b class="n">20–40 cm</b>）；急弯靠碰壁导向。</p></article>
+    </div>
+  </div>
+
+  <div class="pn wide inno">
+    <h3 data-i="inno.1">我们没有发明新原理</h3>
+    <p data-i="inno.2" class="sub">外翻生长来自 2017 年的学术研究，SPROUT 等团队已做过野外测试。我们做的是让它能背、能停、能留下，并让救援队来出题检验。</p>
+    <div class="inno3">
+      <article><h4 data-i="inno.3">前人已有</h4><ul data-i="inno.4"><li>尖端外翻生长（Hawkes 等，2017）</li><li>体外口袋走线（Coad 等，2020）</li><li>气囊人工肌肉转向（Greer 等，2017）</li><li>城市搜救野外测试（SPROUT，2024）</li></ul></article>
+      <article><h4 data-i="inno.5">我们借用并集成</h4><ul data-i="inno.6"><li>直径 8 cm、整套 ≤15 kg、一人背负<sup>*</sup></li><li>30 m 网线遥控，基站远离洞口<sup>*</sup></li><li>视频、热像、对讲集成在 ≤130 g 的尖端外帽<sup>*</sup></li><li>按 INSARAG 格式导出被困者位置单（定位精度待测）</li></ul></article>
+      <article class="new"><h4 data-i="inno.7">我们新增</h4><ul data-i="inno.8"><li>接近模式：降速，压力只比屈服压力高 0.5 kPa，限制尖端推力</li><li>压力分级与默认保压，覆盖通讯中断、断电、急停、余震撤离</li><li>留置：找到人后留在原地，持续在线</li><li>由救援队出题的对照盲测（计划 2027 年）</li></ul></article>
+    </div>
+    <p data-i="inno.9" class="note">“新增”是我们的设计选择，不是已验证的结论；带 * 的数字是设计目标。</p>
+  </div>
+
+  <div class="pn wide">
+    <h3 data-i="science.28">同类做过什么</h3>
+    <ul class="peers">
+      <li data-i="science.61"><b>Active Scope Camera</b>（日本东北大学）：纤毛振动驱动的细长软管。2007 年美国杰克逊维尔停车楼坍塌调查中深入瓦砾 <b class="n">7 m</b>、穿过 <b class="n">3 cm</b> 缝隙；2016 年用于熊本地震倒塌房屋调查。它能过比 VoidReach 窄得多的缝。</li>
+      <li data-i="science.62"><b>RoBoa</b>（苏黎世联邦理工学院）：可转向的藤蔓机器人，在瑞士救援部队监督下做过野外测试（der Maur 等，RoboSoft 2021）。</li>
+      <li data-i="science.63"><b>CMU 蛇形机器人</b>：据卡内基梅隆大学新闻稿，参与了 2017 年墨西哥城地震和 2026 年委内瑞拉地震的搜救，均未报告发现幸存者。</li>
+    </ul>
+    <p data-i="science.64">现实是：废墟搜救机器人至今很少有找到幸存者的记录。所以我们不先承诺效果，而是先做对照盲测。</p>
+  </div>
+</section>
+
+<!-- 5 安全 -->
+<section id="safety" class="dk">
+  <div class="pn wide">
+    <h2 data-i="safety.1">安全，写在每一种失败里。</h2>
+    <div class="scroll"><table class="t4 stack">
+      <thead><tr><th data-i="safety.2">万一</th><th data-i="safety.3">本体气压</th><th data-i="safety.4">卷盘与转向</th><th data-i="safety.5">之后</th></tr></thead>
+      <tbody>
+        <tr><td data-i="safety.6">通讯中断 &gt;<b class="n">300 ms</b></td><td data-i="safety.7">立即保压，关隔离阀</td><td data-i="safety.8">抱闸，保持</td><td data-i="safety.9"><b class="n">5 min</b> 未恢复，降到维持压力</td></tr>
+        <tr><td data-i="safety.10">断电</td><td data-i="safety.11">常闭阀自动关闭，被动保压，约 <b class="n">2 kPa/min</b> 缓降，本体可维持形状约 <b class="n">3–5 min</b></td><td data-i="safety.12">电机失电</td><td data-i="safety.13">须在数分钟内热插拔换电，或由人工处置</td></tr>
+        <tr><td data-i="safety.14">按下急停</td><td data-i="safety.15">保压</td><td data-i="safety.16">硬件切断泵和电机</td><td data-i="safety.17">手动泄压阀可一键排空</td></tr>
+        <tr><td data-i="safety.18">余震撤离，无人值守</td><td data-i="safety.19">降到维持压力</td><td data-i="safety.20">抱闸</td><td data-i="safety.21">继续录像，单电池约 <b class="n">5 h</b></td></tr>
+      </tbody>
+    </table></div>
+    <p data-i="safety.22" class="big">默认保压，不默认泄气。泄气意味着本体塌落到被困者身上或碎石里，通道也就没了。</p>
+  </div>
+
+  <div class="pn wide lf">
+    <div class="lf-txt">
+      <h3 data-i="safety.23">夹在缝里时，它会顶楼板</h3>
+      <p data-i="safety.24">缝高为 h 时，本体被压成跑道形，贴住楼板的宽度约 π(D − h)/2。每米本体对楼板的侧推力 ≈ 压力 × 贴合宽度。这是上限估计：总力按受压长度累加，楔形缝处会集中；真正的危险是松动关键的支撑块。</p>
+      <p data-i="safety.25">这个力会顶动废墟，所以压力分级管控：常规不超过<b>屈服压力 +1 kPa</b>；<b class="n">10–15 kPa</b> 界面黄色警示；超过 <b class="n">15 kPa</b> 须搜索组长在界面确认并留记录，事先征得结构专家同意，安全官可随时叫停。</p>
+      <div class="ctl">
+        <label data-i="safety.26" for="lfH">缝高 h <output id="lfHo">5.0 cm</output></label>
+        <input id="lfH" type="range" min="3" max="7.5" step="0.5" value="5">
+        <label data-i="safety.27" for="lfP">气压 P <output id="lfPo">10 kPa</output></label>
+        <input id="lfP" type="range" min="5" max="25" step="1" value="10">
+      </div>
+    </div>
+    <div class="lf-out">
+      <div class="fig lf-fig"><svg data-i="safety.28" id="lfSvg" role="img" aria-label="本体被夹扁的截面"></svg></div>
+      <div class="lf-num">
+        <div><small data-i="safety.29">贴合宽度</small><b id="lfW">4.7</b><i>cm</i></div>
+        <div><small data-i="safety.30">每米侧推力</small><b id="lfF" class="o">471</b><i>N/m</i></div>
+        <div><small data-i="safety.31">相当于每米顶起</small><b id="lfK">48</b><i>kg</i></div>
+      </div>
+      <p data-i="safety.32" id="lfZone" class="zone">常规区间</p>
+    </div>
+  </div>
+
+  <div class="pn wide">
+    <div>
+      <h3 data-i="safety.33">靠近伤员时：推力 ≤20 N<sup>*</sup></h3>
+      <p data-i="safety.34">理论驱动力约为压力 × 截面积：<b class="n">5 kPa → 25 N</b>，<b class="n">10 kPa → 50 N</b>。实际推力还要扣除翻转损耗、尾料张力和摩擦。</p>
+      <p data-i="safety.35">接近模式下速度降到 <b class="n">1 cm/s</b>，压力降到屈服压力 <b>+0.5 kPa</b>，卷盘恒张力控制，目标把尖端推力压到 <b class="n">≤20 N</b>。基站由尾料张力推算尖端力，过弯后误差可能很大，须用测力板标定，在此之前不作为安全依据；≤20 N 是否安全，依据待医疗顾问审定。<b class="n">≥10 mm</b> 软防撞帽把力分散到 <b class="n">Ø50 mm</b> 面积上，按均匀分布估算接触压力约 <b class="n">10 kPa</b>，实际峰值更高。台架验证完成前，不在真人附近使用。</p>
+    </div>
+  </div>
+  <div class="pn wide tech">
+    <details>
+      <summary data-i="tech.2">工程细节：压力阶梯、储能与防爆（点开查看）</summary>
+  <div class="chartp">
+    <h3 data-i="fg.13">压力阶梯：从工作区到泄压阀</h3>
+    <p data-i="fg.14" class="sub">压力越高，对废墟的侧推力越大，需要的批准也越高。</p>
+    <div class="scroll"><div class="chart" id="chPress"></div></div>
+    <p data-i="fg.15" class="note"><sup>*</sup> 工作压力为设计目标；分级阈值来自工程方案，将通过实测校准。储能为 10 m 本体的绝热估算，未含基站压力舱。</p>
+  </div>
+
+      <div class="two">
+    <div>
+      <h3 data-i="safety.36">能量很小，环境要守规矩</h3>
+      <p data-i="safety.37">10 m 本体的绝热储能约 <b class="n">0.37 kJ</b>（10 kPa）和 <b class="n">0.97 kJ</b>（25 kPa 软件硬上限），未含基站压力舱，爆破危害小。在这个压力量级，主要风险是侧推力，而不是储能。<b class="n">30 kPa</b> 机械泄压阀防超压；不使用 CO₂ 瓶和高压储罐。</p>
+      <p data-i="safety.38">尖端无有刷电机，基站电机全部无刷，管路防静电接地。但 VoidReach<b>不是防爆产品</b>，可燃气体达到 10% LEL 即不得使用。</p>
+    </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- 到达 -->
+<section id="found" class="dk found">
+  <div class="found-in">
+    <h2 data-i="found.1">找到人之后，<br>先让他听见：我们来了。</h2>
+    <p data-i="found.2">本体留在原地，视频、热像和对讲持续在线，为营救组提供方位参照。破拆路线由营救组结合结构评估决定。</p>
+    <p data-i="found.3" class="found-n">本体留在腔内是否影响支护和破拆、尖端碰过伤员后如何洗消，我们的方案还没有覆盖；会与救援队演练后补充，在此之前不作承诺。</p>
+  </div>
+</section>
+<div id="dawn" aria-hidden="true"></div>
+</div><!-- /dark -->
+
+<!-- 6 验证 -->
+<section id="evidence" class="lt">
+  <div class="wrap">
+    <h2 data-i="evidence.1">每一个数字，都要被验证。</h2>
+    <p data-i="evidence.7" class="big">本站标 <sup>*</sup> 的数字都是设计目标，不是实测结果。每完成一项实测，我们就把对应数字换成实测结果，并公开试验方法和原始数据。</p>
+    <ul data-i="evidence.2" class="prog" aria-label="当前进度">
+      <li data-i="evidence.3" class="ok"><b>4 m</b><span>原型</span><small>已做出，能绕障生长、回传视频</small></li>
+      <li data-i="evidence.4" class="ok"><b>v2.1</b><span>10 m 整机工程方案</span><small>已完成（2026-11）</small></li>
+      <li data-i="evidence.5"><b>下一步</b><span>关键指标实测</span><small>台架实验，逐项验证设计目标</small></li>
+      <li data-i="evidence.6"><b>2027</b><span>对照盲测</span><small>计划邀请救援队参与，2027 年</small></li>
+    </ul>
+    <div class="evx">
+      <div>
+        <h3 data-i="evidence.30">对照盲测：让救援队出题</h3>
+        <p data-i="evidence.31">我们计划邀请救援队员布置模拟受困者，我们事先不知道答案。同一场景下，分别用 VoidReach 和"搜索摄像头 + 侦听仪"搜索，比较三件事：<b>确认生还及状态要多久</b>、<b>单个空腔能不能被发现</b>、<b>对废墟有多大扰动</b>。操作者包括学生，也包括只培训过 <b class="n">2 小时</b> 的消防员。</p>
+        <p data-i="evidence.32">与现有手段对比的判据，在测试前确定并公开；结果不论好坏都会发布。涉及志愿者的测试须经学校伦理审查。</p>
+      </div>
+      <div class="box">
+        <h3 data-i="evidence.33">这个网站上的数字怎么读</h3>
+        <ul class="facts">
+          <li data-i="evidence.34"><b>带 * 的数字</b>：设计目标，尚未实测。</li>
+          <li data-i="evidence.35"><b>不带 * 的数字</b>：选型、设计值，或引用的公开文献，来源见页尾参考文献。</li>
+          <li data-i="evidence.36"><b>实测完成后</b>：替换数字，公开方法和原始数据，不论好坏。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="partners">
+      <h3 data-i="evidence.43">我们改过的错</h3>
+      <div>
+        <p data-i="evidence.44">工程方案经过两轮红队评审。评审纠出的错，我们公开列在这里，不藏。</p>
+        <ul class="facts">
+          <li data-i="evidence.45">把"线缆走尾部管腔"当成有野外验证的做法，是错误引用（Coad 等，2020 实际用的是外帽加体外口袋）。已改为体外走线。</li>
+          <li data-i="evidence.46">"可挤过 10% 直径缝隙"查不到出处，已删除这个指标。</li>
+          <li data-i="evidence.47">几处文献引用的细节有误，已更正出处。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="story" class="lt alt">
+  <div class="wrap">
+    <h2 data-i="story.1">我们为什么做这件事</h2>
+    <div class="acts">
+      <article><h3 data-i="story.2">起点</h3><p data-i="story.3">2023 年 2 月土耳其地震后，我们看着救援队员徒手一点点往下挖，朝着能听见、却看不见的幸存者。</p></article>
+      <article class="todo"><h3 data-i="story.4">转折</h3><p data-i="story.5">待团队补充：第一次和消防员聊完，哪个想法被推翻了？最难的一次失败是什么？</p></article>
+      <article><h3 data-i="story.6">现在</h3><p data-i="story.7">我们成立 VoidReach，想让救援队员在最后 10 米有一双眼睛。目前已做出 4 m 原型；10 m 整机的工程方案已完成，下一步是实测关键指标。</p></article>
+    </div>
+    <p data-i="story.8" class="note">这一部分只写真实经历，由团队成员本人提供。</p>
+  </div>
+</section>
+
+<!-- 团队 -->
+<section id="team" class="lt">
+  <div class="wrap">
+    <h2 data-i="team.1">5 个人，造一根藤。</h2>
+    <p data-i="team.2" class="big">我们是 5 位成员（A–E），每人负责整机的一部分。点选成员，看对应的工作；圆点标出它在整机上的位置。</p>
+    <ul class="mems" id="roles"></ul>
+    <div class="tm">
+      <div class="fig tm-fig"><svg data-i="team.3" id="tmSvg" role="img" aria-label="VoidReach 整机与分工"></svg></div>
+      <div class="tm-card" id="tmCard" aria-live="polite"></div>
+    </div>
+    <h3 data-i="team.5" class="h3s sm">指导与交流</h3>
+    <div class="guide">
+      <article data-i="guide.1"><b>指导教师</b><span>姓名待授权公布</span></article>
+      <article data-i="guide.2"><b>救援安全官</b><span>姓名待授权公布</span></article>
+      <article data-i="guide.3"><b>医疗顾问</b><span>姓名待授权公布</span></article>
+      <article data-i="guide.4"><b>交流单位</b><span>蓝天救援队 · 上海市闵行区消防救援支队（意向书待签）</span></article>
+    </div>
+    <p data-i="team.4" class="note">成员姓名与照片待团队确认后公布；未经本人同意，不公开任何个人信息。</p>
+  </div>
+</section>
+
+<!-- 使命 -->
+<section id="mission" class="lt alt">
+  <div class="wrap">
+    <h2 data-i="mission.1" class="mis">让每一个被困的人，都能被看见、被听见、被找到。</h2>
+    <div class="prin">
+      <article><h3 data-i="mission.2">安全第一</h3><p data-i="mission.3">宁可慢，不可伤。压力分级审批，四种失效都有规定状态；推力 ≤20 N 的台架验证完成前，不在真人附近使用。</p><a data-i="mission.11" href="#safety">看失效表 →</a></article>
+      <article><h3 data-i="mission.4">人在回路</h3><p data-i="mission.5">判断交给人，机器只做眼睛和耳朵。热像检测只作提示。</p><a data-i="mission.12" href="#use">看什么时候用、什么时候不用 →</a></article>
+      <article><h3 data-i="mission.6">公开，不论好坏</h3><p data-i="mission.7">试验方法和原始数据公开发布，失败也发布。</p><a data-i="mission.13" href="#evidence">看验证方式 →</a></article>
+      <article><h3 data-i="mission.8">数据有尊严</h3><p data-i="mission.9">被困者与遇难者的影像、音频默认本地加密，只交给救援指挥，不公开。第一版不监测生命体征。</p></article>
+      <article><h3 data-i="mission.14">不夸大</h3><p data-i="mission.15">带 * 的是设计目标，不是实测；VoidReach 尚未用于真实救援。</p><a data-i="mission.16" href="#evidence">看数字怎么读 →</a></article>
+      <article><h3 data-i="mission.17">公益</h3><p data-i="mission.18">每售出五套，向志愿救援队捐赠一套。</p></article>
+    </div>
+    <h3 data-i="mission.10" class="h3s">对应的可持续发展目标</h3>
+    <div class="sdg one" id="sdg"></div>
+  </div>
+</section>
+
+<!-- 11 合作 -->
+<section id="join" class="lt">
+  <div class="wrap">
+    <p data-i="join.1" class="arrive">页面里的藤蔓是仿真：已生长 <b class="n" id="arriveL">9.6 m</b>，到达。</p>
+    <h2 data-i="join.2">下一个节点，是你。</h2>
+    <div class="aud">
+      <article><h3 data-i="join.3">救援队与应急单位</h3><p data-i="join.4">我们已与蓝天救援队、上海市闵行区消防救援支队交流过需求，双方表示愿意在评估中使用，意向书尚未签署。欢迎你们的队伍加入试用观察名单：先在你们的训练基地做对照盲测，用数据决定用不用；设备只借给有资质的队伍，由队员操作。</p><a data-i="join.5" class="btn pri" href="#contact">加入试用观察名单</a></article>
+      <article><h3 data-i="join.6">资助方与其他支持者</h3><p data-i="join.7">详细的商业计划另有文件。如果你想了解它，或愿意支持这件事，请联系我们，我们会发给你。</p><a data-i="join.8" class="btn pri" href="#contact">联系我们</a></article>
+      <article><h3 data-i="join.9">工程师与研究者</h3><p data-i="join.10">试验方法和数据将公开发布。欢迎就测试方案、材料和控制提出意见。参考文献见下方。</p><a data-i="join.11" class="btn pri" href="#refs">查看参考文献</a></article>
+    </div>
+    <div id="contact" class="contact"><h3 data-i="join.12">联系方式</h3><p data-i="join.13">邮箱、学校与团队名称待团队填写。</p></div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <details id="refs"><summary data-i="foot.1">参考文献</summary><ol>
+      <li>Hawkes E W, Blumenschein L H, Greer J D, Okamura A M. A soft robot that navigates its environment through growth. <i>Science Robotics</i>, 2017, 2(8): eaan3028.</li>
+      <li>Coad M M, Blumenschein L H, Cutler S, et al. Vine robots: design, teleoperation, and deployment for navigation and exploration. <i>IEEE Robotics &amp; Automation Magazine</i>, 2020, 27(3): 120–132.</li>
+      <li>Coad M M, Thomasson R P, Blumenschein L H, et al. Retraction of soft growing robots without buckling. <i>IEEE Robotics and Automation Letters</i>, 2020, 5(2): 2115–2122.</li>
+      <li>Jeong S-G, Coad M M, Blumenschein L H, et al. A tip mount for transporting sensors and tools using soft growing robots. IROS, 2020: 8781–8788.</li>
+      <li>Blumenschein L H, Coad M M, Haggerty D A, Okamura A M, Hawkes E W. Design, modeling, control, and application of everting vine robots. <i>Frontiers in Robotics and AI</i>, 2020, 7: 548266.</li>
+      <li>Haggerty D A, Naclerio N D, Hawkes E W. Characterizing environmental interactions for soft growing robots. IROS, 2019: 3335–3342.</li>
+      <li>Greer J D, Morimoto T K, Okamura A M, Hawkes E W. Series pneumatic artificial muscles (sPAMs) and application to a soft continuum robot. ICRA, 2017: 5503–5510.</li>
+      <li>Kübler A M, et al. A comparison of pneumatic actuators for soft growing vine robots. arXiv:2305.00967, 2023.</li>
+      <li data-i="foot.2">McFarland C, Dhawan A, Kumari R, Council C, Coad M, Hanson N. Field insights for portable vine robots in urban search and rescue. IEEE SSRR, 2024: 190–197. arXiv:2411.06615；代码 github.com/SPROUT-MITLL/sprout</li>
+      <li>der Maur P A, et al. RoBoa: construction and evaluation of a steerable vine robot for search and rescue applications. RoboSoft, 2021: 15–20.</li>
+      <li>Konyo M, et al. Ciliary vibration drive mechanism for active scope cameras. <i>Journal of Robotics and Mechatronics</i>, 2008, 20(3): 490–499.</li>
+      <li>Ambe Y, et al. Use of active scope camera in the Kumamoto earthquake to investigate collapsed houses. IEEE SSRR, 2016: 21–27.</li>
+      <li data-i="foot.3">卡内基梅隆大学新闻：蛇形机器人参与 2017 年墨西哥城地震搜救；2026 年委内瑞拉地震搜救。</li>
+      <li>Coburn A W, Spence R J S, Pomonis A. Factors determining human casualty levels in earthquakes: mortality prediction in building collapse. Proc. 10th World Conference on Earthquake Engineering, 1992.</li>
+      <li>Fire Engineering. California Task Force Rescues (Haiti 2010 earthquake; California task-force data): fireengineering.com/technical-rescue/california-task-force-rescues/.</li>
+      <li>INSARAG Guidelines Vol. III, Annex B20: Assessment, Search and Rescue Levels.</li>
+      <li data-i="foot.4">INSARAG. After Action Review of the Türkiye and Syria Earthquake Response, 2024. 第 21、26–27、44–45、50 页。</li>
+      <li>INSARAG. Annual Overview 2025.</li>
+      <li>Macintyre A G, Barbera J A, Smith E R. Surviving collapsed structure entrapment after earthquakes: a "time-to-rescue" analysis. <i>Prehospital and Disaster Medicine</i>, 2006, 21(1): 4–17.</li>
+      <li>de Bruycker M, et al. The 1980 earthquake in southern Italy: rescue of trapped victims and mortality. <i>Bulletin of the World Health Organization</i>, 1983, 61(6): 1021–1025.</li>
+      <li>土耳其灾害与紧急情况管理局（AFAD）通报（震后获救人数、建筑受损数）；委内瑞拉地震遇难人数：美联社等报道，2026-07。</li>
+      <li data-i="foot.5">土耳其内政部长 Ali Yerlikaya 于 AFAD 总部的通报，2024-02-02；USGS 事件页 us6000jllz。</li>
+      <li data-i="foot.9">联合国可持续发展目标中文官网：目标 11。</li>
+    </ol></details>
+    <p data-i="foot.10">除注明"实测"外，本站性能数据均为设计目标或理论估算。VoidReach 是研发中的原型，不是防爆产品，尚未用于真实救援。画面为示意渲染，非实拍。</p>
+    <p data-i="foot.11">© 2026 VoidReach 团队</p>
+  </div>
+</footer>
+
+<div class="mread" aria-hidden="true"><span id="mL">0.00 m</span><span id="mP">0.0 kPa</span><span data-i="g.1" id="mM">待机</span></div>
+
+<script src="en.js"></script>
+<script src="i18n.js"></script>
+<script src="data.js"></script>
+<script src="widgets.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="scene.js"></script>
+<script>window.LMI && LMI.init();</script>
+<script id="hpjs">{const hp=document.getElementById('hp');if(hp){const lt=hp.querySelector('.lt'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;let tx=innerWidth*.7,ty=innerHeight*.5,cx=tx,cy=ty,hasM=false;
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons){hasM=true;tx=e.clientX;ty=e.clientY}},{passive:true});
+const fade=()=>{const o=1-Math.min(1,Math.max(0,(scrollY/innerHeight-.25)/.55));hp.style.opacity=o;hp.style.visibility=o<=.01?'hidden':'visible'};const hp2=document.getElementById('hp2'),pn=document.getElementById('pain'),cl=(x)=>Math.min(1,Math.max(0,x));const fade2=()=>{if(!hp2||!pn)return;const r=pn.getBoundingClientRect(),vh=innerHeight;const o=cl((vh*.95-r.top)/(vh*.6))*cl((r.bottom-vh*.05)/(vh*.6));hp2.style.opacity=o;hp2.style.visibility=o<=.01?'hidden':'visible'};addEventListener('scroll',fade2,{passive:true});addEventListener('resize',fade2);fade2();
+addEventListener('scroll',fade,{passive:true});fade();
+(function tick(t){if(hp.style.visibility==='hidden'){setTimeout(()=>requestAnimationFrame(tick),250);return}
+if(!hasM&&!rm){tx=innerWidth*.68+Math.sin(t/2600)*innerWidth*.12;ty=innerHeight*.5+Math.sin(t/1900)*innerHeight*.1}
+cx+=(tx-cx)*.1;cy+=(ty-cy)*.1;lt.style.setProperty('--mx',cx+'px');lt.style.setProperty('--my',cy+'px');requestAnimationFrame(tick)})(0)}}</script>
+<script id="dbg">{const q=new URLSearchParams(location.search),a=q.get("at");if(a){document.documentElement.style.scrollBehavior="auto";const go=()=>{const el=document.getElementById(a);const y=el?el.getBoundingClientRect().top+scrollY+(+q.get("dy")||0):+a;scrollTo(0,y)};go();setTimeout(go,300);setTimeout(go,1500)}}</script>
+</body>
+</html>
